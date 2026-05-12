@@ -2,6 +2,8 @@
   class="fixed inset-0 z-50 grid place-items-center bg-overlay px-4 py-6 backdrop-blur-sm"
   role="presentation"
   (click)="cancel.emit()"
+  animate.enter="dialog-backdrop-enter"
+  animate.leave="dialog-backdrop-leave"
 >
   <section
     class="w-full max-w-2xl overflow-hidden rounded-4xl border border-line bg-panel shadow-lift"
@@ -9,6 +11,8 @@
     aria-modal="true"
     aria-labelledby="task-dialog-title"
     (click)="$event.stopPropagation()"
+    animate.enter="dialog-content-enter"
+    animate.leave="dialog-content-leave"
   >
     <header class="border-b border-line p-6 sm:p-8">
       <p class="text-sm font-semibold uppercase tracking-widest text-accent">Task details</p>

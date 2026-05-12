@@ -67,7 +67,11 @@
     </header>
 
     @if (service.tasksResource.isLoading()) {
-      <section class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <section
+        class="grid gap-5 md:grid-cols-2 xl:grid-cols-3"
+        animate.enter="state-enter"
+        animate.leave="state-leave"
+      >
         @for (i of [1, 2, 3]; track i) {
           <div
             class="flex flex-col overflow-hidden rounded-4xl border border-line bg-card shadow-soft animate-pulse"
@@ -106,6 +110,8 @@
     } @else if (service.tasksResource.error()) {
       <section
         class="rounded-4xl border border-line bg-danger-soft/10 p-10 text-center shadow-soft border-danger/20"
+        animate.enter="state-enter"
+        animate.leave="state-leave"
       >
         <p class="text-xl font-bold text-danger">Failed to load tasks</p>
         <p class="mt-2 text-muted">There was an error fetching your data.</p>
@@ -126,12 +132,16 @@
             (edit)="service.openEditDialog($event)"
             (delete)="service.deleteTask($event)"
             (statusChange)="service.changeTaskStatus($event.id, $event.status)"
+            animate.enter="task-enter"
+            animate.leave="task-leave"
           />
         }
       </section>
     } @else {
       <section
         class="rounded-4xl border border-dashed border-line bg-panel p-10 text-center shadow-soft"
+        animate.enter="state-enter"
+        animate.leave="state-leave"
       >
         <p class="text-xl font-bold text-ink">No tasks yet</p>
         <p class="mt-2 text-muted">Create the first approval task to populate the board.</p>
