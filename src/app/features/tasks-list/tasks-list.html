@@ -41,21 +41,27 @@
           [class.animate-pulse]="service.tasksResource.isLoading()"
         >
           <p class="text-sm font-semibold text-muted">Pending</p>
-          <strong class="mt-2 block text-4xl font-black text-warning">{{ service.pendingCount() }}</strong>
+          <strong class="mt-2 block text-4xl font-black text-warning">{{
+            service.pendingCount()
+          }}</strong>
         </article>
         <article
           class="rounded-3xl border border-line bg-surface p-5"
           [class.animate-pulse]="service.tasksResource.isLoading()"
         >
           <p class="text-sm font-semibold text-muted">Approved</p>
-          <strong class="mt-2 block text-4xl font-black text-success">{{ service.approvedCount() }}</strong>
+          <strong class="mt-2 block text-4xl font-black text-success">{{
+            service.approvedCount()
+          }}</strong>
         </article>
         <article
           class="rounded-3xl border border-line bg-surface p-5"
           [class.animate-pulse]="service.tasksResource.isLoading()"
         >
           <p class="text-sm font-semibold text-muted">Rejected</p>
-          <strong class="mt-2 block text-4xl font-black text-danger">{{ service.rejectedCount() }}</strong>
+          <strong class="mt-2 block text-4xl font-black text-danger">{{
+            service.rejectedCount()
+          }}</strong>
         </article>
       </div>
     </header>

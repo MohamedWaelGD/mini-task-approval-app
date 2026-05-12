@@ -43,6 +43,12 @@ export class TasksApiService {
   #tasks = [...initialTasks];
 
   getTasks(): Observable<Task[]> {
+    const hasError = false;
+
+    if (hasError) {
+      return throwError(() => new Error('Something went wrong')).pipe(delay(apiDelayMs));
+    }
+
     return of([...this.#tasks]).pipe(delay(apiDelayMs));
   }
 

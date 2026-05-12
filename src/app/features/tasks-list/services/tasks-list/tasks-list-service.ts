@@ -20,9 +20,15 @@ export class TasksListService {
   readonly isSaving = signal(false);
   readonly loadingTaskIds = signal<ReadonlySet<string>>(new Set());
 
-  readonly pendingCount = computed(() => (this.tasksResource.value() ?? []).filter((task) => task.status === 'pending').length);
-  readonly approvedCount = computed(() => (this.tasksResource.value() ?? []).filter((task) => task.status === 'approved').length);
-  readonly rejectedCount = computed(() => (this.tasksResource.value() ?? []).filter((task) => task.status === 'rejected').length);
+  readonly pendingCount = computed(
+    () => (this.tasksResource.value() ?? []).filter((task) => task.status === 'pending').length,
+  );
+  readonly approvedCount = computed(
+    () => (this.tasksResource.value() ?? []).filter((task) => task.status === 'approved').length,
+  );
+  readonly rejectedCount = computed(
+    () => (this.tasksResource.value() ?? []).filter((task) => task.status === 'rejected').length,
+  );
 
   openCreateDialog(): void {
     this.selectedTask.set(null);
@@ -91,7 +97,9 @@ export class TasksListService {
         takeUntilDestroyed(this.#destroyRef),
       )
       .subscribe((deletedTaskId) => {
-        this.tasksResource.value.update((tasks) => (tasks ?? []).filter((task) => task.id !== deletedTaskId));
+        this.tasksResource.value.update((tasks) =>
+          (tasks ?? []).filter((task) => task.id !== deletedTaskId),
+        );
       });
   }
 
@@ -118,7 +126,9 @@ export class TasksListService {
         takeUntilDestroyed(this.#destroyRef),
       )
       .subscribe((updatedTask) => {
-        this.tasksResource.value.update((tasks) => (tasks ?? []).map((task) => (task.id === updatedTask.id ? updatedTask : task)));
+        this.tasksResource.value.update((tasks) =>
+          (tasks ?? []).map((task) => (task.id === updatedTask.id ? updatedTask : task)),
+        );
       });
   }
 }
