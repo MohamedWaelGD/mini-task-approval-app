@@ -70,9 +70,26 @@ export class TasksListService {
   }
 
   deleteTask(id: string): void {
+    if (this.loadingTaskIds().has(id)) {
+      return;
+    }
+
+    this.loadingTaskIds.update((taskIds) => new Set(taskIds).add(id));
+
     this.#tasksApiService
       .deleteTask(id)
-      .pipe(takeUntilDestroyed(this.#destroyRef))
+      .pipe(
+        finalize(() => {
+          this.loadingTaskIds.update((taskIds) => {
+            const nextTaskIds = new Set(taskIds);
+
+            nextTaskIds.delete(id);
+
+            return nextTaskIds;
+          });
+        }),
+        takeUntilDestroyed(this.#destroyRef),
+      )
       .subscribe((deletedTaskId) => {
         this.tasksResource.value.update((tasks) => (tasks ?? []).filter((task) => task.id !== deletedTaskId));
       });
