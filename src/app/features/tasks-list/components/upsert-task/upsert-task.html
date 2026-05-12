@@ -1,4 +1,8 @@
-<div class="fixed inset-0 z-50 grid place-items-center bg-overlay px-4 py-6 backdrop-blur-sm" role="presentation" (click)="cancel.emit()">
+<div
+  class="fixed inset-0 z-50 grid place-items-center bg-overlay px-4 py-6 backdrop-blur-sm"
+  role="presentation"
+  (click)="cancel.emit()"
+>
   <section
     class="w-full max-w-2xl overflow-hidden rounded-4xl border border-line bg-panel shadow-lift"
     role="dialog"
@@ -17,10 +21,19 @@
         <input
           type="text"
           class="rounded-3xl border border-line bg-surface px-4 py-3 text-ink outline-none transition placeholder:text-muted focus:border-accent focus:ring-4 focus:ring-focus"
+          [class.border-red-500]="
+            service.taskForm.title().touched() && service.taskForm.title().invalid()
+          "
           placeholder="Approve quarterly plan"
-          [value]="title()"
-          (input)="updateTitle($any($event.target).value)"
+          [formField]="service.taskForm.title"
         />
+        @if (service.taskForm.title().touched() && service.taskForm.title().invalid()) {
+          <div class="flex flex-col gap-1">
+            @for (error of service.taskForm.title().errors(); track error) {
+              <span class="text-xs text-red-500">{{ error.message }}</span>
+            }
+          </div>
+        }
       </label>
 
       <label class="grid gap-2">
@@ -28,10 +41,17 @@
         <textarea
           rows="4"
           class="resize-none rounded-3xl border border-line bg-surface px-4 py-3 text-ink outline-none transition placeholder:text-muted focus:border-accent focus:ring-4 focus:ring-focus"
+          [class.border-red-500]="service.taskForm.description().touched() && service.taskForm.description().invalid()"
           placeholder="Add the context needed to make a decision."
-          [value]="description()"
-          (input)="updateDescription($any($event.target).value)"
+          [formField]="service.taskForm.description"
         ></textarea>
+        @if (service.taskForm.description().touched() && service.taskForm.description().invalid()) {
+          <div class="flex flex-col gap-1">
+            @for (error of service.taskForm.description().errors(); track error) {
+              <span class="text-xs text-red-500">{{ error.message }}</span>
+            }
+          </div>
+        }
       </label>
 
       <div class="grid gap-5 sm:grid-cols-3">
@@ -39,8 +59,7 @@
           <span class="text-sm font-bold text-ink">Status</span>
           <select
             class="rounded-3xl border border-line bg-surface px-4 py-3 text-ink outline-none transition focus:border-accent focus:ring-4 focus:ring-focus"
-            [value]="status()"
-            (change)="updateStatus($any($event.target).value)"
+            [formField]="service.taskForm.status"
           >
             <option value="pending">Pending</option>
             <option value="approved">Approved</option>
@@ -52,8 +71,7 @@
           <span class="text-sm font-bold text-ink">Priority</span>
           <select
             class="rounded-3xl border border-line bg-surface px-4 py-3 text-ink outline-none transition focus:border-accent focus:ring-4 focus:ring-focus"
-            [value]="priority()"
-            (change)="updatePriority($any($event.target).value)"
+            [formField]="service.taskForm.priority"
           >
             <option value="low">Low</option>
             <option value="medium">Medium</option>
@@ -66,12 +84,20 @@
           <input
             type="text"
             class="rounded-3xl border border-line bg-surface px-4 py-3 text-ink outline-none transition placeholder:text-muted focus:border-accent focus:ring-4 focus:ring-focus"
+            [class.border-red-500]="service.taskForm.assignee().touched() && service.taskForm.assignee().invalid()"
             placeholder="Team member"
-            [value]="assignee()"
-            (input)="updateAssignee($any($event.target).value)"
+            [formField]="service.taskForm.assignee"
           />
+          @if (service.taskForm.assignee().touched() && service.taskForm.assignee().invalid()) {
+            <div class="flex flex-col gap-1">
+              @for (error of service.taskForm.assignee().errors(); track error) {
+                <span class="text-xs text-red-500">{{ error.message }}</span>
+              }
+            </div>
+          }
         </label>
       </div>
+
 
       <footer class="flex flex-col-reverse gap-3 pt-3 sm:flex-row sm:justify-end">
         <button
@@ -85,7 +111,7 @@
         <button
           type="submit"
           class="rounded-full bg-accent px-6 py-3 text-sm font-bold text-accent-contrast shadow-glow transition hover:bg-accent-strong focus:outline-none focus:ring-4 focus:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
-          [disabled]="!canSubmit() || isSaving()"
+          [disabled]="service.taskForm().invalid() || isSaving()"
         >
           {{ isSaving() ? 'Saving...' : 'Save task' }}
         </button>
