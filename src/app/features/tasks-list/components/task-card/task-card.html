@@ -1,4 +1,7 @@
-<article class="group flex h-full flex-col overflow-hidden rounded-4xl border border-line bg-card shadow-soft transition hover:-translate-y-1 hover:shadow-lift">
+<article
+  class="group relative flex h-full flex-col overflow-hidden rounded-4xl border border-line bg-card shadow-soft transition hover:-translate-y-1 hover:shadow-lift"
+  [attr.aria-busy]="isLoading()"
+>
   <div class="flex items-start justify-between gap-4 border-b border-line p-5">
     <div>
       <p class="font-mono text-xs font-bold uppercase tracking-widest text-muted">#{{ task().id.slice(0, 8) }}</p>
@@ -42,6 +45,7 @@
         <button
           type="button"
           class="task-status-action rounded-2xl px-3 py-2 text-xs font-black uppercase tracking-wide transition focus:outline-none focus:ring-4 focus:ring-focus"
+          [disabled]="isLoading()"
           [class.task-action-active]="task().status === 'pending'"
           (click)="setStatus('pending')"
         >
@@ -50,6 +54,7 @@
         <button
           type="button"
           class="task-status-action rounded-2xl px-3 py-2 text-xs font-black uppercase tracking-wide transition focus:outline-none focus:ring-4 focus:ring-focus"
+          [disabled]="isLoading()"
           [class.task-action-active]="task().status === 'approved'"
           (click)="setStatus('approved')"
         >
@@ -58,6 +63,7 @@
         <button
           type="button"
           class="task-status-action rounded-2xl px-3 py-2 text-xs font-black uppercase tracking-wide transition focus:outline-none focus:ring-4 focus:ring-focus"
+          [disabled]="isLoading()"
           [class.task-action-active]="task().status === 'rejected'"
           (click)="setStatus('rejected')"
         >
@@ -71,6 +77,7 @@
     <button
       type="button"
       class="flex-1 rounded-full border border-line bg-surface px-4 py-3 text-sm font-bold text-ink transition hover:border-accent hover:text-accent focus:outline-none focus:ring-4 focus:ring-focus"
+      [disabled]="isLoading()"
       (click)="edit.emit(task())"
     >
       Edit
@@ -78,9 +85,19 @@
     <button
       type="button"
       class="flex-1 rounded-full bg-danger-soft px-4 py-3 text-sm font-bold text-danger transition hover:bg-danger hover:text-white focus:outline-none focus:ring-4 focus:ring-focus"
+      [disabled]="isLoading()"
       (click)="remove.emit(task().id)"
     >
       Delete
     </button>
   </footer>
+
+  @if (isLoading()) {
+    <div class="absolute inset-0 z-10 grid place-items-center bg-overlay-card backdrop-blur-md">
+      <div class="rounded-3xl border border-line bg-panel px-5 py-4 text-center shadow-soft">
+        <div class="mx-auto size-8 animate-spin rounded-full border-4 border-accent border-t-transparent"></div>
+        <p class="mt-3 text-sm font-black uppercase tracking-widest text-ink">Updating status</p>
+      </div>
+    </div>
+  }
 </article>

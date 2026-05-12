@@ -19,6 +19,7 @@
   --color-danger: #dc2626;
   --color-danger-soft: #fee2e2;
   --color-overlay: rgb(15 23 42 / 0.72);
+  --color-overlay-card: rgb(255 255 255 / 0.62);
   --shadow-soft: 0 24px 80px rgb(15 23 42 / 0.10);
   --shadow-lift: 0 32px 100px rgb(15 23 42 / 0.18);
   --shadow-glow: 0 16px 45px rgb(109 93 252 / 0.35);

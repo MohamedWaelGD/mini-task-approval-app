@@ -22,6 +22,7 @@ export class TasksList {
   readonly isDialogOpen = signal(false);
   readonly isLoading = signal(true);
   readonly isSaving = signal(false);
+  readonly loadingTaskIds = signal<ReadonlySet<string>>(new Set());
 
   readonly pendingCount = computed(() => this.tasks().filter((task) => task.status === 'pending').length);
   readonly approvedCount = computed(() => this.tasks().filter((task) => task.status === 'approved').length);
@@ -81,9 +82,28 @@ export class TasksList {
   }
 
   changeTaskStatus(id: string, status: TaskStatus): void {
+    const currentTask = this.tasks().find((task) => task.id === id);
+
+    if (!currentTask || currentTask.status === status || this.loadingTaskIds().has(id)) {
+      return;
+    }
+
+    this.loadingTaskIds.update((taskIds) => new Set(taskIds).add(id));
+
     this.#tasksApiService
       .updateTaskStatus(id, status)
-      .pipe(takeUntilDestroyed(this.#destroyRef))
+      .pipe(
+        finalize(() => {
+          this.loadingTaskIds.update((taskIds) => {
+            const nextTaskIds = new Set(taskIds);
+
+            nextTaskIds.delete(id);
+
+            return nextTaskIds;
+          });
+        }),
+        takeUntilDestroyed(this.#destroyRef),
+      )
       .subscribe((updatedTask) => {
         this.tasks.update((tasks) => tasks.map((task) => (task.id === updatedTask.id ? updatedTask : task)));
       });
