@@ -19,16 +19,16 @@
           <button
             type="button"
             class="rounded-full border border-line bg-surface px-6 py-3 text-sm font-bold text-ink transition hover:border-accent hover:text-accent focus:outline-none focus:ring-4 focus:ring-focus disabled:opacity-50"
-            [disabled]="tasksResource.isLoading()"
-            (click)="refresh()"
+            [disabled]="service.tasksResource.isLoading()"
+            (click)="service.refresh()"
           >
             Refresh
           </button>
           <button
             type="button"
             class="rounded-full bg-accent px-6 py-3 text-sm font-bold text-accent-contrast shadow-glow transition hover:bg-accent-strong focus:outline-none focus:ring-4 focus:ring-focus disabled:opacity-50"
-            [disabled]="tasksResource.isLoading()"
-            (click)="openCreateDialog()"
+            [disabled]="service.tasksResource.isLoading()"
+            (click)="service.openCreateDialog()"
           >
             New task
           </button>
@@ -38,29 +38,29 @@
       <div class="mt-8 grid gap-4 sm:grid-cols-3">
         <article
           class="rounded-3xl border border-line bg-surface p-5"
-          [class.animate-pulse]="tasksResource.isLoading()"
+          [class.animate-pulse]="service.tasksResource.isLoading()"
         >
           <p class="text-sm font-semibold text-muted">Pending</p>
-          <strong class="mt-2 block text-4xl font-black text-warning">{{ pendingCount() }}</strong>
+          <strong class="mt-2 block text-4xl font-black text-warning">{{ service.pendingCount() }}</strong>
         </article>
         <article
           class="rounded-3xl border border-line bg-surface p-5"
-          [class.animate-pulse]="tasksResource.isLoading()"
+          [class.animate-pulse]="service.tasksResource.isLoading()"
         >
           <p class="text-sm font-semibold text-muted">Approved</p>
-          <strong class="mt-2 block text-4xl font-black text-success">{{ approvedCount() }}</strong>
+          <strong class="mt-2 block text-4xl font-black text-success">{{ service.approvedCount() }}</strong>
         </article>
         <article
           class="rounded-3xl border border-line bg-surface p-5"
-          [class.animate-pulse]="tasksResource.isLoading()"
+          [class.animate-pulse]="service.tasksResource.isLoading()"
         >
           <p class="text-sm font-semibold text-muted">Rejected</p>
-          <strong class="mt-2 block text-4xl font-black text-danger">{{ rejectedCount() }}</strong>
+          <strong class="mt-2 block text-4xl font-black text-danger">{{ service.rejectedCount() }}</strong>
         </article>
       </div>
     </header>
 
-    @if (tasksResource.isLoading()) {
+    @if (service.tasksResource.isLoading()) {
       <section class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         @for (i of [1, 2, 3]; track i) {
           <div
@@ -97,7 +97,7 @@
           </div>
         }
       </section>
-    } @else if (tasksResource.error()) {
+    } @else if (service.tasksResource.error()) {
       <section
         class="rounded-4xl border border-line bg-danger-soft/10 p-10 text-center shadow-soft border-danger/20"
       >
@@ -106,20 +106,20 @@
         <button
           type="button"
           class="mt-6 rounded-full bg-danger px-8 py-3 text-sm font-bold text-white shadow-glow transition hover:bg-danger-strong focus:outline-none focus:ring-4 focus:ring-focus"
-          (click)="refresh()"
+          (click)="service.refresh()"
         >
           Retry request
         </button>
       </section>
-    } @else if (tasksResource.value()?.length) {
+    } @else if (service.tasksResource.value()?.length) {
       <section class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        @for (task of tasksResource.value(); track task.id) {
+        @for (task of service.tasksResource.value(); track task.id) {
           <app-task-card
             [task]="task"
-            [isLoading]="loadingTaskIds().has(task.id)"
-            (edit)="openEditDialog($event)"
-            (delete)="deleteTask($event)"
-            (statusChange)="changeTaskStatus($event.id, $event.status)"
+            [isLoading]="service.loadingTaskIds().has(task.id)"
+            (edit)="service.openEditDialog($event)"
+            (delete)="service.deleteTask($event)"
+            (statusChange)="service.changeTaskStatus($event.id, $event.status)"
           />
         }
       </section>
@@ -134,11 +134,11 @@
   </section>
 </main>
 
-@if (isDialogOpen()) {
+@if (service.isDialogOpen()) {
   <app-upsert-task
-    [task]="selectedTask()"
-    [isSaving]="isSaving()"
-    (save)="saveTask($event)"
-    (cancel)="closeDialog()"
+    [task]="service.selectedTask()"
+    [isSaving]="service.isSaving()"
+    (save)="service.saveTask($event)"
+    (cancel)="service.closeDialog()"
   />
 }
