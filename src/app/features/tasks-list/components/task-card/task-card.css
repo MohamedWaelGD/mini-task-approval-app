@@ -1,0 +1,43 @@
+.task-status-pending,
+.task-status-approved,
+.task-status-rejected {
+  border: 1px solid currentColor;
+}
+
+.task-status-pending {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.task-status-approved {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.task-status-rejected {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.task-priority-low {
+  color: var(--color-success);
+}
+
+.task-priority-medium {
+  color: var(--color-warning);
+}
+
+.task-priority-high {
+  color: var(--color-danger);
+}
+
+.task-status-action {
+  background: var(--color-card);
+  color: var(--color-muted);
+}
+
+.task-status-action:hover,
+.task-action-active {
+  background: var(--color-ink);
+  color: var(--color-panel);
+}

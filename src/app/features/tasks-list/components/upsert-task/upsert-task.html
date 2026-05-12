@@ -1,0 +1,94 @@
+<div class="fixed inset-0 z-50 grid place-items-center bg-overlay px-4 py-6 backdrop-blur-sm" role="presentation" (click)="cancel.emit()">
+  <section
+    class="w-full max-w-2xl overflow-hidden rounded-4xl border border-line bg-panel shadow-lift"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="task-dialog-title"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="border-b border-line p-6 sm:p-8">
+      <p class="text-sm font-semibold uppercase tracking-widest text-accent">Task details</p>
+      <h2 id="task-dialog-title" class="mt-2 text-3xl font-black text-ink">{{ dialogTitle() }}</h2>
+    </header>
+
+    <form class="grid gap-5 p-6 sm:p-8" (submit)="$event.preventDefault(); submit()">
+      <label class="grid gap-2">
+        <span class="text-sm font-bold text-ink">Title</span>
+        <input
+          type="text"
+          class="rounded-3xl border border-line bg-surface px-4 py-3 text-ink outline-none transition placeholder:text-muted focus:border-accent focus:ring-4 focus:ring-focus"
+          placeholder="Approve quarterly plan"
+          [value]="title()"
+          (input)="updateTitle($any($event.target).value)"
+        />
+      </label>
+
+      <label class="grid gap-2">
+        <span class="text-sm font-bold text-ink">Description</span>
+        <textarea
+          rows="4"
+          class="resize-none rounded-3xl border border-line bg-surface px-4 py-3 text-ink outline-none transition placeholder:text-muted focus:border-accent focus:ring-4 focus:ring-focus"
+          placeholder="Add the context needed to make a decision."
+          [value]="description()"
+          (input)="updateDescription($any($event.target).value)"
+        ></textarea>
+      </label>
+
+      <div class="grid gap-5 sm:grid-cols-3">
+        <label class="grid gap-2">
+          <span class="text-sm font-bold text-ink">Status</span>
+          <select
+            class="rounded-3xl border border-line bg-surface px-4 py-3 text-ink outline-none transition focus:border-accent focus:ring-4 focus:ring-focus"
+            [value]="status()"
+            (change)="updateStatus($any($event.target).value)"
+          >
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </label>
+
+        <label class="grid gap-2">
+          <span class="text-sm font-bold text-ink">Priority</span>
+          <select
+            class="rounded-3xl border border-line bg-surface px-4 py-3 text-ink outline-none transition focus:border-accent focus:ring-4 focus:ring-focus"
+            [value]="priority()"
+            (change)="updatePriority($any($event.target).value)"
+          >
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+
+        <label class="grid gap-2">
+          <span class="text-sm font-bold text-ink">Assignee</span>
+          <input
+            type="text"
+            class="rounded-3xl border border-line bg-surface px-4 py-3 text-ink outline-none transition placeholder:text-muted focus:border-accent focus:ring-4 focus:ring-focus"
+            placeholder="Team member"
+            [value]="assignee()"
+            (input)="updateAssignee($any($event.target).value)"
+          />
+        </label>
+      </div>
+
+      <footer class="flex flex-col-reverse gap-3 pt-3 sm:flex-row sm:justify-end">
+        <button
+          type="button"
+          class="rounded-full border border-line bg-surface px-6 py-3 text-sm font-bold text-ink transition hover:border-accent hover:text-accent focus:outline-none focus:ring-4 focus:ring-focus"
+          (click)="cancel.emit()"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="rounded-full bg-accent px-6 py-3 text-sm font-bold text-accent-contrast shadow-glow transition hover:bg-accent-strong focus:outline-none focus:ring-4 focus:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
+          [disabled]="!canSubmit()"
+        >
+          Save task
+        </button>
+      </footer>
+    </form>
+  </section>
+</div>
