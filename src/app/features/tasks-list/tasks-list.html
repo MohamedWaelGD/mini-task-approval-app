@@ -13,6 +13,7 @@
         <button
           type="button"
           class="rounded-full bg-accent px-6 py-3 text-sm font-bold text-accent-contrast shadow-glow transition hover:bg-accent-strong focus:outline-none focus:ring-4 focus:ring-focus"
+          [disabled]="isLoading()"
           (click)="openCreateDialog()"
         >
           New task
@@ -35,7 +36,12 @@
       </div>
     </header>
 
-    @if (tasks().length) {
+    @if (isLoading()) {
+      <section class="rounded-4xl border border-line bg-panel p-10 text-center shadow-soft">
+        <p class="text-xl font-bold text-ink">Loading tasks...</p>
+        <p class="mt-2 text-muted">Simulating an API request with a short delay.</p>
+      </section>
+    } @else if (tasks().length) {
       <section class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         @for (task of tasks(); track task.id) {
           <app-task-card
@@ -56,5 +62,5 @@
 </main>
 
 @if (isDialogOpen()) {
-  <app-upsert-task [task]="selectedTask()" (save)="saveTask($event)" (cancel)="closeDialog()" />
+  <app-upsert-task [task]="selectedTask()" [isSaving]="isSaving()" (save)="saveTask($event)" (cancel)="closeDialog()" />
 }

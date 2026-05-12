@@ -10,6 +10,7 @@ import { Task, TaskPayload, TaskPriority, TaskStatus } from '../../models/task.m
 })
 export class UpsertTask {
   readonly task = input<Task | null>(null);
+  readonly isSaving = input(false);
 
   readonly save = output<TaskPayload>();
   readonly cancel = output<void>();

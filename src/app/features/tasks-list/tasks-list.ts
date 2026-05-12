@@ -1,4 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
 
 import { TaskCard } from './components/task-card/task-card';
 import { UpsertTask } from './components/upsert-task/upsert-task';
@@ -13,14 +15,21 @@ import { TasksApiService } from './services/data-access/task-api-service/tasks-a
 })
 export class TasksList {
   readonly #tasksApiService = inject(TasksApiService);
+  readonly #destroyRef = inject(DestroyRef);
 
-  readonly tasks = this.#tasksApiService.tasks;
+  readonly tasks = signal<Task[]>([]);
   readonly selectedTask = signal<Task | null>(null);
   readonly isDialogOpen = signal(false);
+  readonly isLoading = signal(true);
+  readonly isSaving = signal(false);
 
   readonly pendingCount = computed(() => this.tasks().filter((task) => task.status === 'pending').length);
   readonly approvedCount = computed(() => this.tasks().filter((task) => task.status === 'approved').length);
   readonly rejectedCount = computed(() => this.tasks().filter((task) => task.status === 'rejected').length);
+
+  constructor() {
+    this.loadTasks();
+  }
 
   openCreateDialog(): void {
     this.selectedTask.set(null);
@@ -39,21 +48,58 @@ export class TasksList {
 
   saveTask(payload: TaskPayload): void {
     const selectedTask = this.selectedTask();
+    const request$ = selectedTask
+      ? this.#tasksApiService.updateTask({ ...payload, id: selectedTask.id })
+      : this.#tasksApiService.createTask(payload);
 
-    if (selectedTask) {
-      this.#tasksApiService.updateTask({ ...payload, id: selectedTask.id });
-    } else {
-      this.#tasksApiService.createTask(payload);
-    }
+    this.isSaving.set(true);
 
-    this.closeDialog();
+    request$
+      .pipe(
+        finalize(() => this.isSaving.set(false)),
+        takeUntilDestroyed(this.#destroyRef),
+      )
+      .subscribe((task) => {
+        this.tasks.update((tasks) => {
+          const taskExists = tasks.some((currentTask) => currentTask.id === task.id);
+
+          return taskExists
+            ? tasks.map((currentTask) => (currentTask.id === task.id ? task : currentTask))
+            : [task, ...tasks];
+        });
+        this.closeDialog();
+      });
   }
 
   deleteTask(id: string): void {
-    this.#tasksApiService.deleteTask(id);
+    this.#tasksApiService
+      .deleteTask(id)
+      .pipe(takeUntilDestroyed(this.#destroyRef))
+      .subscribe((deletedTaskId) => {
+        this.tasks.update((tasks) => tasks.filter((task) => task.id !== deletedTaskId));
+      });
   }
 
   changeTaskStatus(id: string, status: TaskStatus): void {
-    this.#tasksApiService.updateTaskStatus(id, status);
+    this.#tasksApiService
+      .updateTaskStatus(id, status)
+      .pipe(takeUntilDestroyed(this.#destroyRef))
+      .subscribe((updatedTask) => {
+        this.tasks.update((tasks) => tasks.map((task) => (task.id === updatedTask.id ? updatedTask : task)));
+      });
+  }
+
+  private loadTasks(): void {
+    this.isLoading.set(true);
+
+    this.#tasksApiService
+      .getTasks()
+      .pipe(
+        finalize(() => this.isLoading.set(false)),
+        takeUntilDestroyed(this.#destroyRef),
+      )
+      .subscribe((tasks) => {
+        this.tasks.set(tasks);
+      });
   }
 }

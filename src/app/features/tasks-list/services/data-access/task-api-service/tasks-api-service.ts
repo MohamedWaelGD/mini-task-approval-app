@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
+import { delay, Observable, of, tap, throwError } from 'rxjs';
 import { v4 as uuidv4 } from 'uuid';
 
 import { Task, TaskPayload, TaskStatus } from '../../../models/task.model';
@@ -30,34 +31,64 @@ const initialTasks: Task[] = [
   },
 ];
 
+const apiDelayMs = 700;
+
 @Injectable({
   providedIn: 'root',
 })
 export class TasksApiService {
-  readonly #tasks = signal<Task[]>(initialTasks);
+  #tasks = [...initialTasks];
 
-  readonly tasks = this.#tasks.asReadonly();
+  getTasks(): Observable<Task[]> {
+    return of([...this.#tasks]).pipe(delay(apiDelayMs));
+  }
 
-  createTask(payload: TaskPayload): Task {
+  createTask(payload: TaskPayload): Observable<Task> {
     const task: Task = {
       id: uuidv4(),
       ...payload,
     };
 
-    this.#tasks.update((tasks) => [task, ...tasks]);
-
-    return task;
+    return of(task).pipe(
+      delay(apiDelayMs),
+      tap((createdTask) => {
+        this.#tasks = [createdTask, ...this.#tasks];
+      }),
+    );
   }
 
-  updateTask(task: Task): void {
-    this.#tasks.update((tasks) => tasks.map((currentTask) => (currentTask.id === task.id ? task : currentTask)));
+  updateTask(task: Task): Observable<Task> {
+    return of(task).pipe(
+      delay(apiDelayMs),
+      tap((updatedTask) => {
+        this.#tasks = this.#tasks.map((currentTask) => (currentTask.id === updatedTask.id ? updatedTask : currentTask));
+      }),
+    );
   }
 
-  deleteTask(id: string): void {
-    this.#tasks.update((tasks) => tasks.filter((task) => task.id !== id));
+  deleteTask(id: string): Observable<string> {
+    return of(id).pipe(
+      delay(apiDelayMs),
+      tap((deletedTaskId) => {
+        this.#tasks = this.#tasks.filter((task) => task.id !== deletedTaskId);
+      }),
+    );
   }
 
-  updateTaskStatus(id: string, status: TaskStatus): void {
-    this.#tasks.update((tasks) => tasks.map((task) => (task.id === id ? { ...task, status } : task)));
+  updateTaskStatus(id: string, status: TaskStatus): Observable<Task> {
+    const task = this.#tasks.find((currentTask) => currentTask.id === id);
+
+    if (!task) {
+      return throwError(() => new Error(`Task with id ${id} was not found.`));
+    }
+
+    const updatedTask: Task = { ...task, status };
+
+    return of(updatedTask).pipe(
+      delay(apiDelayMs),
+      tap((taskWithStatus) => {
+        this.#tasks = this.#tasks.map((currentTask) => (currentTask.id === taskWithStatus.id ? taskWithStatus : currentTask));
+      }),
+    );
   }
 }
