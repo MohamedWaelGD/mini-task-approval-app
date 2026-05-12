@@ -8,7 +8,8 @@ const initialTasks: Task[] = [
   {
     id: uuidv4(),
     title: 'Approve onboarding checklist',
-    description: 'Review device access, workspace setup, and first-week handoff notes for the new hire.',
+    description:
+      'Review device access, workspace setup, and first-week handoff notes for the new hire.',
     status: 'pending',
     priority: 'high',
     assignee: 'Maya Chen',
@@ -16,7 +17,8 @@ const initialTasks: Task[] = [
   {
     id: uuidv4(),
     title: 'Validate expense request',
-    description: 'Confirm the Q2 design sprint travel estimate before finance closes the weekly approvals.',
+    description:
+      'Confirm the Q2 design sprint travel estimate before finance closes the weekly approvals.',
     status: 'approved',
     priority: 'medium',
     assignee: 'Omar Hassan',
@@ -24,7 +26,8 @@ const initialTasks: Task[] = [
   {
     id: uuidv4(),
     title: 'Review vendor renewal',
-    description: 'Check contract notes and reject or approve the analytics platform renewal request.',
+    description:
+      'Check contract notes and reject or approve the analytics platform renewal request.',
     status: 'rejected',
     priority: 'low',
     assignee: 'Nora Patel',
@@ -61,7 +64,9 @@ export class TasksApiService {
     return of(task).pipe(
       delay(apiDelayMs),
       tap((updatedTask) => {
-        this.#tasks = this.#tasks.map((currentTask) => (currentTask.id === updatedTask.id ? updatedTask : currentTask));
+        this.#tasks = this.#tasks.map((currentTask) =>
+          currentTask.id === updatedTask.id ? updatedTask : currentTask,
+        );
       }),
     );
   }
@@ -87,7 +92,9 @@ export class TasksApiService {
     return of(updatedTask).pipe(
       delay(apiDelayMs),
       tap((taskWithStatus) => {
-        this.#tasks = this.#tasks.map((currentTask) => (currentTask.id === taskWithStatus.id ? taskWithStatus : currentTask));
+        this.#tasks = this.#tasks.map((currentTask) =>
+          currentTask.id === taskWithStatus.id ? taskWithStatus : currentTask,
+        );
       }),
     );
   }
